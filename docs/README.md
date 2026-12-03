@@ -14,15 +14,17 @@ maintainer's build and render path remains `projects/working/entofile`.
 | AI agents | [`agent_instructions.md`](agent_instructions.md) |
 | Architecture | [`architecture.md`](architecture.md) |
 | Format 0.5.0 | [`format_0_5_0.md`](format_0_5_0.md) |
-| Paper | [Manuscript sources and section index](manuscript/README.md) |
-| Manuscript tokens | [`syntax_guide.md`](syntax_guide.md) + [`../manuscript/AGENTS.md`](manuscript/AGENTS.md) |
+| Current manuscript | [Manuscript sources and section index](manuscript/README.md) |
+| Archived v0.4 manuscript | [Zenodo version record and PDF](https://doi.org/10.5281/zenodo.20396329) |
+| Manuscript tokens | [`syntax_guide.md`](syntax_guide.md) and the [manuscript agent guide](manuscript/AGENTS.md) |
 | Glossary | [`glossary.md`](glossary.md) |
 
 ## Pipeline and outputs
 
 | Document | Topic |
 | --- | --- |
-| [`rendering_pipeline.md`](rendering_pipeline.md) | Analysis → PDF |
+| [Rendering pipeline](rendering_pipeline.md) | PDF, HTML, and generated evidence |
+| [CI workflow](../.github/workflows/ci.yml) | Release verification and its exact SDK and converter pins |
 | [`publication_validation_2026_10_18.md`](publication_validation_2026_10_18.md) | Executed full-render publication checks and external release boundary |
 | [`output_conventions.md`](output_conventions.md) | `output/` layout |
 | [`output_inventory.md`](output_inventory.md) | Producer/consumer graph |
