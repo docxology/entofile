@@ -44,10 +44,8 @@ maintainer's build and render path remains `projects/working/entofile`.
 
 | Document | Topic |
 | --- | --- |
-| [`research/related_formats.md`](research/related_formats.md) | Related formats and security norms |
-| [`research/agenda.yaml`](research/agenda.yaml) | Machine-readable preregistered research backlog |
-| [`research/agenda.md`](research/agenda.md) | Research questions, hypotheses, metrics, and stopping rules |
-| [`research/reproducible_figures_crypto_vectors.md`](research/reproducible_figures_crypto_vectors.md) | Figure pipeline and crypto test strategy |
+| [Research index](research/README.md) | Preregistered agenda, related formats, and evidence notes |
+| [Review archive](reviews/README.md) | Dated review and routes to the current contract |
 | [`redteam_publish_0.4.md`](redteam_publish_0.4.md) | RedTeam findings for release 0.4 RC |
 | [`redteam_claim_scholarship_audit_0.4.md`](redteam_claim_scholarship_audit_0.4.md) | Repo-wide claim and scholarship RedTeam audit for release 0.4 RC |
 | [`redteam_repo_visual_audit_0.4.md`](redteam_repo_visual_audit_0.4.md) | Repo-wide RedTeam and visualization confirmation for release 0.4 RC |
