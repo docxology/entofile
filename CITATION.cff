@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use ENTO, please cite the manuscript and software release."
+message: "The DOI identifies the archived v0.4 manuscript. When citing the current source, include the Git commit."
 title: "ENTO: an ENcrypted, Typed, Omnitrack container format for multimodal research data"
 version: "0.5"
 doi: "10.5281/zenodo.20396329"
