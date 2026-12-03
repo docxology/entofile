@@ -19,7 +19,8 @@ Operational documentation for the ENTO project. Pipeline gates do not parse thes
 | `style_guide.md` | Code/doc conventions |
 | `faq.md` | Common questions |
 | `troubleshooting.md` | Failure recipes |
-| `research/related_formats.md` | Related work notes |
+| [`research/AGENTS.md`](research/AGENTS.md) | Preregistered agenda and research evidence guidance |
+| [`reviews/AGENTS.md`](reviews/AGENTS.md) | Dated review archive guidance |
 | `research/agenda.md` | Preregistered research questions, hypotheses, metrics, and stopping rules |
 | `research/agenda.yaml` | Machine-readable research backlog and preregistration contract |
 | `methods.md` | Crypto and benchmark methods |
@@ -47,6 +48,6 @@ uv run python scripts/z_generate_manuscript_variables.py
 
 ## Cross-references
 
-- [`../manuscript/AGENTS.md`](manuscript/AGENTS.md)
+- [`manuscript/AGENTS.md`](manuscript/AGENTS.md)
 - [`../src/AGENTS.md`](../src/AGENTS.md)
 - [Template agent guide](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/AGENTS.md)
