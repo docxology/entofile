@@ -1,6 +1,10 @@
 # Manuscript directory
 
-ENTO wire format **0.5.0**-only paper source for the manuscript release. The implementation requires Python 3.15 and rejects every other wire version. Sections `00_abstract` through `08_limitations_and_threat_model`, plus `99_references`.
+These editable sources describe the ENTO **0.5.0** wire format and its Python
+3.15 reference implementation. Use the [Zenodo version
+record](https://doi.org/10.5281/zenodo.20396329) for the archived **v0.4** PDF
+and accompanying source ZIP. To cite these editable sources, link to the
+specific Git commit.
 
 ## Read in render order
 

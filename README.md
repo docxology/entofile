@@ -9,7 +9,13 @@
 
 **ENTO** (**EN**crypted, **T**yped, **O**mnitrack) format **0.5.0** reference implementation: a flat ZIP archive that bundles many independently typed research tracks — time series, genomics slices, spectrograms, provenance proofs — each sealed under per-track AES-256-GCM authenticated encryption, with graded observability levels and optional hash-chained proof export. ENTO 0.5.0 is the only supported wire format. It uses a 12-byte GCM nonce, mandatory PADMÉ length padding, and authenticated exported-manifest context in every track tag. Always *verify before unpack*.
 
-Author: Daniel Ari Friedman (Active Inference Institute). DOI: [10.5281/zenodo.20396329](https://doi.org/10.5281/zenodo.20396329) (version) · [10.5281/zenodo.20396328](https://doi.org/10.5281/zenodo.20396328) (concept, always latest).
+Author: Daniel Ari Friedman (Active Inference Institute).
+
+## Read and cite
+
+- Read or cite the archived **v0.4 manuscript** using its [Zenodo version DOI](https://doi.org/10.5281/zenodo.20396329). The [concept DOI](https://doi.org/10.5281/zenodo.20396328) is the version-independent record.
+- The [GitHub v0.4 release PDF](https://github.com/docxology/entofile/releases/tag/v0.4) matches the PDF in the [later Zenodo v0.4 deposit](https://doi.org/10.5281/zenodo.20647443). Cite the version DOI for the PDF you used.
+- Browse the [current manuscript source](docs/manuscript/README.md) for the ENTO **0.5.0** format. When referring to current GitHub source, link to the specific commit.
 
 ## Quick start
 
