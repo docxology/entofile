@@ -64,7 +64,7 @@ jobs:
         run: uv sync --project .ci-template-sdk --python "$PYTHON_VERSION" --locked
       - name: Prepare pinned document converters
         # Preserve the action's Noble APT guard in converter mode.
-        uses: docxology/template/.github/actions/setup-acceptance-documents@7bf21a4f3d71f73c8a17649b3c87297ddcc987f0 # Converter mode matches the pinned SDK
+        uses: docxology/template/.github/actions/setup-acceptance-documents@9a258000e7d762e77f554fe416d1aa21f269d7ee # Converter mode matches the pinned SDK
         with:
           mode: converter
           source-root: .ci-template-sdk
