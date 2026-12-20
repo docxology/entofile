@@ -14,7 +14,7 @@ an earlier standalone run, not the current validation scope.
 - Local Pandoc 3.12.1, pandoc-crossref 0.3.26, XeTeX/TeX Live 2026, BibTeX, and Poppler.
 - SDK exported execution uses its real commit epoch, `SOURCE_DATE_EPOCH=1792325058`.
 - CI converters are separately pinned; local converter versions do not establish identical CI parity.
-- Concurrent GitVault bootstrap/repair was observed. Per-repository leases protected entofile work without interrupting other repositories.
+- Concurrent workspace maintenance was observed. Per-repository leases protected entofile work without interrupting other repositories.
 
 ## Findings and remediation
 
