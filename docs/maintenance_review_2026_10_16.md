@@ -44,7 +44,7 @@ changing the ENTO wire formats or claiming publication readiness.
 
 True bounded-memory streaming, template-integrated rendering, origin signatures,
 and external release certification are not delivered by this maintenance pass.
-The initial publication preflight was blocked by an active GitVault bootstrap.
+The initial publication preflight was blocked by an active workspace bootstrap.
 Commit and push operations must use the shared writer and migration guards after
 that operation releases the lock; no publication may bypass those guards.
 # Historical scope
