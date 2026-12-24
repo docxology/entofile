@@ -374,3 +374,93 @@ def test_keyed_verify_accepts_truthful_byte_length_all_levels(tmp_path: Path) ->
         )
         result = verify_container(out, key, require_integrity=True)
         assert result["ok"] is True, f"level {int(level)} should verify"
+
+
+def _rewrite_proof(blob: bytes, replacement: bytes) -> bytes:
+    import io
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(blob), "r") as zin, zipfile.ZipFile(
+        buf, "w", compression=zipfile.ZIP_STORED
+    ) as zout:
+        for name in zin.namelist():
+            data = zin.read(name)
+            if name == "proof/chain.json":
+                data = replacement
+            zout.writestr(name, data)
+    return buf.getvalue()
+
+
+def test_malformed_proof_json_raises_integrity_error(tmp_path: Path) -> None:
+    """A proof/chain.json with a non-object root must yield IntegrityError, not AttributeError."""
+    from src.container import pack_container_bytes
+
+    key = generate_master_key()
+    track = PlainTrack(track_id="alpha", track_type="ento:blockchain.proof", payload=b"data")
+    blob = pack_container_bytes(key, (track,))
+    bad = tmp_path / "bad_proof.ento.zip"
+    bad.write_bytes(_rewrite_proof(blob, b"[]"))
+    with pytest.raises(IntegrityError, match=r"malformed proof/chain\.json"):
+        verify_container(bad)
+
+
+def test_malformed_proof_links_raises_integrity_error(tmp_path: Path) -> None:
+    from src.container import pack_container_bytes
+
+    key = generate_master_key()
+    track = PlainTrack(track_id="alpha", track_type="ento:blockchain.proof", payload=b"data")
+    blob = pack_container_bytes(key, (track,))
+    bad = tmp_path / "bad_links.ento.zip"
+    bad.write_bytes(
+        _rewrite_proof(
+            blob,
+            json.dumps(
+                {
+                    "format_version": "0.5.0",
+                    "created": "x",
+                    "manifest_sha256": "a" * 64,
+                    "links": 5,
+                }
+            ).encode("utf-8"),
+        )
+    )
+    with pytest.raises(IntegrityError, match=r"malformed proof/chain\.json"):
+        verify_container(bad)
+
+
+def _patch_compression_method(blob: bytes, member: str, method: int) -> bytes:
+    """Patch the stored compression method in both local and central headers."""
+    data = bytearray(blob)
+    local = data.find(b"PK\x03\x04")
+    while local != -1:
+        name_len = int.from_bytes(data[local + 26 : local + 28], "little")
+        name = bytes(data[local + 30 : local + 30 + name_len]).decode("utf-8")
+        if name == member:
+            data[local + 8 : local + 10] = method.to_bytes(2, "little")
+        local = data.find(b"PK\x03\x04", local + 4)
+    central = data.find(b"PK\x01\x02")
+    while central != -1:
+        name_len = int.from_bytes(data[central + 28 : central + 30], "little")
+        name = bytes(data[central + 46 : central + 46 + name_len]).decode("utf-8")
+        if name == member:
+            data[central + 10 : central + 12] = method.to_bytes(2, "little")
+        central = data.find(b"PK\x01\x02", central + 4)
+    return bytes(data)
+
+
+def test_unsupported_compression_method_is_container_error(tmp_path: Path) -> None:
+    """A crafted ZIP member with compression method 99 must not escape as NotImplementedError."""
+    from src.container import pack_container_bytes
+    from src.security import safe_read_member
+
+    key = generate_master_key()
+    track = PlainTrack(track_id="alpha", track_type="ento:blockchain.proof", payload=b"data")
+    blob = pack_container_bytes(key, (track,))
+    crafted = _patch_compression_method(blob, "manifest.json", 99)
+    with zipfile.ZipFile(__import__("io").BytesIO(crafted), "r") as zf:
+        with pytest.raises(ContainerError, match="could not be read"):
+            safe_read_member(zf, "manifest.json")
+    bad = tmp_path / "bad_compression.ento.zip"
+    bad.write_bytes(crafted)
+    with pytest.raises(ContainerError):
+        verify_container(bad)

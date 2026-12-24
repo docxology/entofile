@@ -108,3 +108,32 @@ def test_compare_figure_pixels_detects_dimension_drift(tmp_path: Path) -> None:
     result = compare_figure_pixels(path_b, ref, max_dimension_drift_px=0)
     assert result["ok"] is False
     assert "dimensions" in result["drifts"]
+
+
+def test_pixel_digest_downsample_is_pixel_derived_not_file_bytes(tmp_path: Path) -> None:
+    """A re-encoded PNG with identical pixels must keep the downsample digest."""
+    from PIL import Image
+
+    img = Image.new("RGB", (64, 48), color=(10, 20, 30))
+    first = tmp_path / "first.png"
+    second = tmp_path / "second.png"
+    img.save(first, format="PNG")
+    img.save(second, format="PNG", compress_level=1)
+    assert first.read_bytes() != second.read_bytes()
+    assert pixel_digest(first, downsample=4)["digest"] == pixel_digest(
+        second, downsample=4
+    )["digest"]
+
+
+def test_pixel_digest_downsample_detects_real_pixel_change(tmp_path: Path) -> None:
+    from PIL import Image
+
+    base = Image.new("RGB", (64, 48), color=(10, 20, 30))
+    changed = Image.new("RGB", (64, 48), color=(200, 20, 30))
+    first = tmp_path / "base.png"
+    second = tmp_path / "changed.png"
+    base.save(first, format="PNG")
+    changed.save(second, format="PNG")
+    assert pixel_digest(first, downsample=4)["digest"] != pixel_digest(
+        second, downsample=4
+    )["digest"]

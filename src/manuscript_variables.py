@@ -130,6 +130,9 @@ def _json_status(path: Path, *, ok_field: str = "ok") -> str:
         return "invalid JSON"
     if ok_field in payload:
         return "pass" if bool(payload[ok_field]) else "fail"
+    issues = payload.get("issues")
+    if isinstance(issues, list):
+        return "pass" if not issues else "fail"
     status = payload.get("status")
     return str(status) if status is not None else "present"
 

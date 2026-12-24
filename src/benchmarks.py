@@ -78,12 +78,14 @@ def benchmark_track(
     condition: str,
     observability_level: ObservabilityLevel,
     tmp_dir: Path,
+    creator: str = "entofile",
 ) -> BenchmarkRow:
     """Benchmark pack/unpack latency, throughput, expansion ratio, and tamper detection for one track."""
     start = time.perf_counter()
     blob = pack_container_bytes(
         master_key,
         (track,),
+        creator=creator,
         observability_level=ObservabilityLevel.AUDITABLE,
         export_level=observability_level,
     )
@@ -141,12 +143,14 @@ def benchmark_tracks(
     condition: str,
     observability_level: ObservabilityLevel,
     tmp_dir: Path,
+    creator: str = "entofile",
 ) -> list[BenchmarkRow]:
     """Benchmark one multi-track container and return one row per track."""
     start = time.perf_counter()
     blob = pack_container_bytes(
         master_key,
         tracks,
+        creator=creator,
         observability_level=ObservabilityLevel.AUDITABLE,
         export_level=observability_level,
     )
@@ -219,6 +223,7 @@ def run_all_benchmarks(
     medium_track_bytes: int,
     large_track_bytes: int = 0,
     include_mixed_container: bool = False,
+    creator: str = "entofile",
 ) -> list[BenchmarkRow]:
     """Execute full benchmark matrix over configured repetitions and tracks."""
     master_key = generate_master_key()
@@ -238,6 +243,7 @@ def run_all_benchmarks(
                         condition=f"small_tracks_r{rep}",
                         observability_level=ObservabilityLevel(level),
                         tmp_dir=tmp_dir,
+                        creator=creator,
                     )
                 )
         for level in observability_levels:
@@ -248,6 +254,7 @@ def run_all_benchmarks(
                     condition=f"medium_tracks_r{rep}",
                     observability_level=ObservabilityLevel(level),
                     tmp_dir=tmp_dir,
+                    creator=creator,
                 )
             )
         if large is not None:
@@ -259,6 +266,7 @@ def run_all_benchmarks(
                         condition=f"large_tracks_r{rep}",
                         observability_level=ObservabilityLevel(level),
                         tmp_dir=tmp_dir,
+                        creator=creator,
                     )
                 )
         if include_mixed_container:
@@ -271,6 +279,7 @@ def run_all_benchmarks(
                         condition=f"mixed_tracks_r{rep}",
                         observability_level=ObservabilityLevel(level),
                         tmp_dir=tmp_dir,
+                        creator=creator,
                     )
                 )
     return rows

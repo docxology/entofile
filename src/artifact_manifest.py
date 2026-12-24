@@ -91,7 +91,8 @@ def write_artifact_manifest(project_root: Path) -> Path:
                 }
             )
 
-    payload = {"entries": entries, "issues": []}
+    issues: list[str] = []
+    payload = {"entries": entries, "issues": issues, "valid": not issues}
     _refresh_stage_manifest(stage_dir, payload)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     atomic_write_json(report_path, payload)

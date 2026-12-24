@@ -53,6 +53,7 @@ def run_benchmark_pipeline(
         medium_track_bytes=cfg.medium_track_bytes,
         large_track_bytes=cfg.large_track_bytes,
         include_mixed_container=cfg.include_mixed_container,
+        creator=cfg.creator,
     )
     csv_path = paths.data / "ento_benchmark_results.csv"
     write_benchmark_csv(rows, csv_path)

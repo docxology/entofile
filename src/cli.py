@@ -226,6 +226,27 @@ def cmd_unpack(args: argparse.Namespace) -> int:
     return 0
 
 
+def _emit_verify_failure(
+    args: argparse.Namespace,
+    *,
+    result: dict[str, Any] | None = None,
+    error: object | None = None,
+) -> None:
+    """Emit the documented ``ento.verify.failed`` stderr audit line."""
+    audit: dict[str, Any] = {
+        "event": "ento.verify.failed",
+        "container": str(getattr(args, "input", "")),
+        "ok": False,
+    }
+    if result is not None:
+        for key in ("integrity", "track_count"):
+            if key in result:
+                audit[key] = result[key]
+    if error is not None:
+        audit["error"] = redact_error(error)
+    print(json.dumps(audit), file=sys.stderr)
+
+
 def cmd_verify(args: argparse.Namespace) -> int:
     """CLI subcommand handler for verifying container integrity."""
     key = _load_key(args.key) if args.key else None
@@ -251,14 +272,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
         observability_level=result.get("observability_level"),
     )
     if not result.get("ok"):
-        audit = {
-            "event": "verify_failed",
-            "container": str(args.input),
-            "ok": result.get("ok"),
-            "integrity": result.get("integrity"),
-            "track_count": result.get("track_count"),
-        }
-        print(json.dumps(audit), file=sys.stderr)
+        _emit_verify_failure(args, result=result)
         return 1
     return 0
 
@@ -411,6 +425,10 @@ def main(argv: list[str] | None = None) -> int:
         EntofileError,
         ValueError,
         KeyError,
+        TypeError,
+        AttributeError,
+        NotImplementedError,
+        RuntimeError,
         FileNotFoundError,
         OSError,
         zipfile.BadZipFile,
@@ -420,7 +438,10 @@ def main(argv: list[str] | None = None) -> int:
         # archive passed to verify/inspect/unpack/proof would otherwise escape as an
         # uncaught traceback. Catch it here so adversarial input yields a clean
         # "error: ..." + exit 1, consistent with every other malformed-input path.
-        print(f"error: {exc}", file=sys.stderr)
+        if getattr(args, "command", None) == "verify":
+            _emit_verify_failure(args, error=exc)
+        else:
+            print(f"error: {exc}", file=sys.stderr)
         try:
             _write_sidecars(args, ok=False, exit_code=1, error=exc)
         except (ValueError, OSError) as sidecar_exc:

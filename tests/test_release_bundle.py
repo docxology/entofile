@@ -190,3 +190,30 @@ def test_release_envelope_does_not_mutate_the_attested_output_tree(tmp_path: Pat
             assert compute_sha256(tmp_path / entry["path"]) == entry["sha256"]
     after = {path.relative_to(output): compute_sha256(path) for path in output.rglob("*") if path.is_file()}
     assert after == before
+
+
+def test_release_bundle_accepts_output_dir_outside_project(
+    tmp_path: Path,
+) -> None:
+    project = tmp_path / "project"
+    project.mkdir()
+    _write_release_fixture(project)
+    outside = tmp_path / "release-out"
+    manifest_path = build_release_bundle(project, output_dir=outside)
+    assert manifest_path == outside.resolve() / "release_manifest.json"
+    payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert payload["checksum_file"] == (outside / "SHA256SUMS").resolve().as_posix()
+    assert "SHA256SUMS" in payload["signing_note"]
+    assert (outside / "SHA256SUMS").is_file()
+
+
+def test_release_bundle_resolves_relative_output_dir_against_project_root(
+    tmp_path: Path,
+) -> None:
+    project = tmp_path / "project"
+    project.mkdir()
+    _write_release_fixture(project)
+    manifest_path = build_release_bundle(project, output_dir=Path("release-out"))
+    assert manifest_path == project / "release-out" / "release_manifest.json"
+    payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert payload["checksum_file"] == "release-out/SHA256SUMS"

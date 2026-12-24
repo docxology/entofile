@@ -196,9 +196,7 @@ def pixel_digest(path: Path, *, downsample: int = 1) -> dict[str, Any]:
         round(sum(p[c] for p in pixels) / len(pixels), 1) if pixels else 0.0
         for c in range(channels)
     )
-    content_hash = hashlib.sha256(
-        img.tobytes() if downsample == 1 else path.read_bytes()
-    ).hexdigest()[:16]
+    content_hash = hashlib.sha256(img.tobytes()).hexdigest()[:16]
     return {
         "path": str(path),
         "width": w,
