@@ -120,3 +120,38 @@ def test_verify_proof_export_rejects_reordered_links() -> None:
         links=tuple(reversed(proof.links)),
     )
     assert verify_proof_export(reordered, manifest_json) is False
+
+
+def test_proof_export_from_dict_rejects_non_object_root() -> None:
+    """A proof chain whose JSON root is not an object must raise ValueError, not AttributeError."""
+    import pytest
+
+    with pytest.raises(ValueError, match="root must be a JSON object"):
+        ProofExport.from_dict([])  # type: ignore[arg-type]
+
+
+def test_proof_export_from_dict_rejects_non_list_links() -> None:
+    """A non-array `links` field must raise ValueError, not TypeError."""
+    import pytest
+
+    payload = {
+        "format_version": "0.5.0",
+        "created": "x",
+        "manifest_sha256": "a" * 64,
+        "links": 5,
+    }
+    with pytest.raises(ValueError, match="'links' must be a JSON array"):
+        ProofExport.from_dict(payload)
+
+
+def test_proof_export_from_dict_rejects_non_object_link() -> None:
+    import pytest
+
+    payload = {
+        "format_version": "0.5.0",
+        "created": "x",
+        "manifest_sha256": "a" * 64,
+        "links": [["not", "an", "object"]],
+    }
+    with pytest.raises(ValueError, match="link entries must be JSON objects"):
+        ProofExport.from_dict(payload)

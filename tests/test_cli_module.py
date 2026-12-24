@@ -129,3 +129,109 @@ def test_inspect_non_zip_exits_cleanly(tmp_path: Path) -> None:
     bad = tmp_path / "notazip.ento.zip"
     bad.write_bytes(b"\x00\x01\x02 not a zip")
     assert main(["inspect", "-i", str(bad)]) == 1
+
+
+def _container_with_malformed_proof(tmp_path: Path) -> Path:
+    import io
+    import zipfile
+
+    from src.container import pack_container_bytes
+    from src.crypto import generate_master_key
+    from src.models import PlainTrack
+
+    key = generate_master_key()
+    track = PlainTrack(track_id="alpha", track_type="ento:blockchain.proof", payload=b"data")
+    blob = pack_container_bytes(key, (track,))
+    buf = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(blob), "r") as zin, zipfile.ZipFile(
+        buf, "w", compression=zipfile.ZIP_STORED
+    ) as zout:
+        for name in zin.namelist():
+            data = b"[]" if name == "proof/chain.json" else zin.read(name)
+            zout.writestr(name, data)
+    path = tmp_path / "malformed_proof.ento.zip"
+    path.write_bytes(buf.getvalue())
+    return path
+
+
+def test_verify_malformed_proof_emits_json_audit(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    container = _container_with_malformed_proof(tmp_path)
+    assert main(["verify", "-i", str(container)]) == 1
+    captured = capsys.readouterr()
+    assert "Traceback" not in captured.err
+    audit = __import__("json").loads(captured.err.strip().splitlines()[-1])
+    assert audit["event"] == "ento.verify.failed"
+    assert audit["ok"] is False
+    assert "error" in audit
+
+
+def test_verify_unverified_container_emits_documented_event(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from src.container import pack_container_bytes
+    from src.crypto import generate_master_key
+    from src.models import ObservabilityLevel, PlainTrack
+
+    key = generate_master_key()
+    track = PlainTrack(track_id="alpha", track_type="ento:blockchain.proof", payload=b"data")
+    sealed = tmp_path / "sealed.ento.zip"
+    sealed.write_bytes(
+        pack_container_bytes(key, (track,), export_level=ObservabilityLevel.SEALED)
+    )
+    assert main(["verify", "-i", str(sealed)]) == 1
+    captured = capsys.readouterr()
+    audit = __import__("json").loads(captured.err.strip())
+    assert audit["event"] == "ento.verify.failed"
+    assert audit["integrity"] == "unverified"
+
+
+def test_verify_wrong_key_emits_json_audit(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from src.container import pack_container_bytes
+    from src.crypto import generate_master_key
+    from src.models import PlainTrack
+
+    key = generate_master_key()
+    wrong_key = generate_master_key()
+    track = PlainTrack(track_id="alpha", track_type="ento:blockchain.proof", payload=b"data")
+    container = tmp_path / "sample.ento.zip"
+    container.write_bytes(pack_container_bytes(key, (track,)))
+    key_path = tmp_path / "wrong.key"
+    key_path.write_bytes(wrong_key)
+    assert main(["verify", "-i", str(container), "-k", str(key_path)]) == 1
+    captured = capsys.readouterr()
+    assert "Traceback" not in captured.err
+    audit = __import__("json").loads(captured.err.strip())
+    assert audit["event"] == "ento.verify.failed"
+    assert "error" in audit
+
+
+def test_unpack_malformed_proof_exits_cleanly(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from src.crypto import generate_master_key
+
+    container = _container_with_malformed_proof(tmp_path)
+    key = generate_master_key()
+    key_path = tmp_path / "master.key"
+    key_path.write_bytes(key)
+    assert (
+        main(
+            [
+                "unpack",
+                "-k",
+                str(key_path),
+                "-i",
+                str(container),
+                "-o",
+                str(tmp_path / "out"),
+            ]
+        )
+        == 1
+    )
+    captured = capsys.readouterr()
+    assert "Traceback" not in captured.err
+    assert captured.err.startswith("error:")

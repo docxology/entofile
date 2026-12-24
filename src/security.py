@@ -91,8 +91,11 @@ def safe_read_member(
     caps — useful when a caller wants a tighter per-read bound (e.g. the 4 MiB
     manifest cap) than the 64 MiB member limit.
     """
-    with zf.open(name, "r") as handle:
-        data = handle.read(max_bytes + 1)
+    try:
+        with zf.open(name, "r") as handle:
+            data = handle.read(max_bytes + 1)
+    except (NotImplementedError, RuntimeError, zipfile.BadZipFile) as exc:
+        raise ContainerError(f"ZIP member {name!r} could not be read: {exc}") from exc
     if len(data) > max_bytes:
         raise ContainerError(f"ZIP member {name!r} exceeds uncompressed size limit ({max_bytes} bytes)")
     return data

@@ -220,10 +220,25 @@ class ProofExport:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ProofExport:
         """Parse proof export from JSON dictionary."""
+        if not isinstance(data, dict):
+            raise ValueError("proof export root must be a JSON object")
+        for key in ("format_version", "created", "manifest_sha256"):
+            if key not in data:
+                raise ValueError(f"proof export missing required field: {key}")
         links_raw = data.get("links", [])
+        if not isinstance(links_raw, list):
+            raise ValueError("proof export 'links' must be a JSON array")
+        links: list[ProofLink] = []
+        for item in links_raw:
+            if not isinstance(item, dict):
+                raise ValueError("proof export link entries must be JSON objects")
+            try:
+                links.append(ProofLink.from_dict(item))
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ValueError(f"malformed proof export link: {exc}") from exc
         return cls(
             format_version=str(data["format_version"]),
             created=str(data["created"]),
             manifest_sha256=str(data["manifest_sha256"]),
-            links=tuple(ProofLink.from_dict(item) for item in links_raw),
+            links=tuple(links),
         )

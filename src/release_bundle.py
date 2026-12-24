@@ -93,8 +93,11 @@ def build_release_bundle(project_root: Path, *, output_dir: Path | None = None) 
     source_dirty_project = bool(_git_text(root, "status", "--porcelain", "--", "."))
     source_dirty_repository = bool(_git_text(root, "status", "--porcelain"))
     release_dir = output_dir or ProjectPaths.from_root(root).release
+    if output_dir is not None and not output_dir.is_absolute():
+        release_dir = root / output_dir
     if release_dir.is_symlink():
         raise OSError(f"refusing to write release bundle through symlink: {release_dir}")
+    release_dir = release_dir.resolve()
     release_dir.mkdir(parents=True, exist_ok=True)
     config = _load_config(root)
     entries: list[dict[str, Any]] = []
@@ -136,17 +139,25 @@ def build_release_bundle(project_root: Path, *, output_dir: Path | None = None) 
         "source_revision": _git_text(root, "rev-parse", "HEAD"),
         "source_dirty_project": source_dirty_project,
         "source_dirty_repository": source_dirty_repository,
-        "checksum_file": checksums_path.relative_to(root).as_posix(),
+        "checksum_file": _display_path(checksums_path, root),
         "entries": entries,
         "missing_required": missing,
         "signing_note": (
-            f"Sign {checksums_path.relative_to(root).as_posix()} and "
-            f"{manifest_path.relative_to(root).as_posix()} "
+            f"Sign {_display_path(checksums_path, root)} and "
+            f"{_display_path(manifest_path, root)} "
             "with the external Sigstore/Cosign process documented in docs/provenance_signing.md."
         ),
     }
     atomic_write_text(manifest_path, json.dumps(payload, indent=2, sort_keys=True) + "\n")
     return manifest_path
+
+
+def _display_path(path: Path, root: Path) -> str:
+    """Return path relative to *root* when inside it, otherwise its absolute POSIX path."""
+    try:
+        return path.resolve().relative_to(root).as_posix()
+    except ValueError:
+        return path.resolve().as_posix()
 
 
 def _load_config(root: Path) -> dict[str, Any]:

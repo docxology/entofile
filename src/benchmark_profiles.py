@@ -28,6 +28,7 @@ def run_benchmark_profile(
         medium_track_bytes=cfg.medium_track_bytes,
         large_track_bytes=cfg.large_track_bytes,
         include_mixed_container=cfg.include_mixed_container,
+        creator=cfg.creator,
     )
     csv_path = output_dir / "ento_benchmark_results.csv"
     validation_path = output_dir / "benchmark_validation.json"

@@ -47,6 +47,7 @@ from .security import (
     validate_track_id,
     validate_zip_archive,
 )
+from .structured_data import parse_json_object
 
 IntegrityMode = Literal["manifest_only", "full"]
 
@@ -164,7 +165,12 @@ def _verify_proof_if_present(zf: zipfile.ZipFile, manifest: Manifest) -> bool:
     if "proof/chain.json" not in names:
         return False
     raw = safe_read_member(zf, "proof/chain.json", max_bytes=MAX_MANIFEST_BYTES)
-    proof = ProofExport.from_dict(json.loads(raw.decode("utf-8")))
+    try:
+        proof = ProofExport.from_dict(
+            parse_json_object(raw.decode("utf-8"), source="proof/chain.json")
+        )
+    except (ValueError, TypeError, KeyError, AttributeError) as exc:
+        raise IntegrityError(f"malformed proof/chain.json: {exc}") from exc
     manifest_json = safe_read_member(
         zf, "manifest.json", max_bytes=MAX_MANIFEST_BYTES
     ).decode("utf-8")

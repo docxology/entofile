@@ -132,3 +132,18 @@ def test_all_manuscript_tokens_are_generated() -> None:
             f"  {{{{{{t}}}}}}: {files}" for t, files in sorted(unresolved.items())
         )
     )
+
+
+def test_artifact_manifest_status_reflects_issues(tmp_path: Path) -> None:
+    import json
+
+    from src.manuscript_variables import _json_status
+
+    valid = tmp_path / "valid.json"
+    valid.write_text(json.dumps({"entries": [], "issues": []}), encoding="utf-8")
+    invalid = tmp_path / "invalid.json"
+    invalid.write_text(
+        json.dumps({"entries": [], "issues": ["missing artifact"]}), encoding="utf-8"
+    )
+    assert _json_status(valid, ok_field="valid") == "pass"
+    assert _json_status(invalid, ok_field="valid") == "fail"
