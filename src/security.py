@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import lzma
 import re
 import zipfile
+import zlib
 from io import BytesIO
 from pathlib import Path
 
@@ -94,7 +96,13 @@ def safe_read_member(
     try:
         with zf.open(name, "r") as handle:
             data = handle.read(max_bytes + 1)
-    except (NotImplementedError, RuntimeError, zipfile.BadZipFile) as exc:
+    except (
+        NotImplementedError,
+        RuntimeError,
+        zipfile.BadZipFile,
+        zlib.error,
+        lzma.LZMAError,
+    ) as exc:
         raise ContainerError(f"ZIP member {name!r} could not be read: {exc}") from exc
     if len(data) > max_bytes:
         raise ContainerError(f"ZIP member {name!r} exceeds uncompressed size limit ({max_bytes} bytes)")

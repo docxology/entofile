@@ -419,9 +419,20 @@ def _endpoint_state(url: str, *, timeout_seconds: float) -> dict[str, Any]:
     head_state = _endpoint_state_once(
         url, method="HEAD", timeout_seconds=timeout_seconds
     )
-    if head_state["status"] is not None:
+    if head_state["ok"]:
         return head_state
-    return _endpoint_state_once(url, method="GET", timeout_seconds=timeout_seconds)
+    status = head_state["status"]
+    # Fall back to GET when HEAD was rejected (4xx method/media issues) or when
+    # the server does not implement HEAD (501), as well as on connection failure.
+    should_retry = status is None or status == 501 or 400 <= status < 500
+    if not should_retry:
+        return head_state
+    get_state = _endpoint_state_once(
+        url, method="GET", timeout_seconds=timeout_seconds
+    )
+    if get_state["ok"] or get_state["status"] is not None:
+        return get_state
+    return head_state
 
 
 def _endpoint_state_once(

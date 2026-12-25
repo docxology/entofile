@@ -464,3 +464,90 @@ def test_unsupported_compression_method_is_container_error(tmp_path: Path) -> No
     bad.write_bytes(crafted)
     with pytest.raises(ContainerError):
         verify_container(bad)
+
+
+def _corrupt_member_stream(blob: bytes, member: str) -> bytes:
+    """Flip bytes inside a member's compressed payload to break decompression."""
+    data = bytearray(blob)
+    local = data.find(b"PK\x03\x04")
+    while local != -1:
+        name_len = int.from_bytes(data[local + 26 : local + 28], "little")
+        extra_len = int.from_bytes(data[local + 28 : local + 30], "little")
+        name = bytes(data[local + 30 : local + 30 + name_len]).decode("utf-8")
+        if name == member:
+            compressed_size = int.from_bytes(data[local + 18 : local + 22], "little")
+            start = local + 30 + name_len + extra_len
+            for position in {start, start + compressed_size // 2, start + compressed_size - 1}:
+                data[position] ^= 0xFF
+            return bytes(data)
+        local = data.find(b"PK\x03\x04", local + 4)
+    raise AssertionError(f"member {member!r} not found")
+
+
+def _compressed_container_blob(tmp_path: Path, name: str, compression: int) -> bytes:
+    from src.container import pack_container_bytes
+
+    key = generate_master_key()
+    track = PlainTrack(track_id="alpha", track_type="ento:blockchain.proof", payload=b"data")
+    blob = pack_container_bytes(key, (track,))
+    payload_members: dict[str, bytes]
+    with zipfile.ZipFile(__import__("io").BytesIO(blob), "r") as zin:
+        payload_members = {member: zin.read(member) for member in zin.namelist()}
+    buf = __import__("io").BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=compression) as zout:
+        for member, payload in payload_members.items():
+            zout.writestr(member, payload)
+    return _corrupt_member_stream(buf.getvalue(), "manifest.json")
+
+
+@pytest.mark.parametrize("compression", [zipfile.ZIP_DEFLATED, zipfile.ZIP_LZMA])
+def test_corrupt_compressed_member_raises_container_error(
+    tmp_path: Path, compression: int
+) -> None:
+    from src.security import safe_read_member
+
+    corrupted = _compressed_container_blob(tmp_path, "manifest.json", compression)
+    with zipfile.ZipFile(__import__("io").BytesIO(corrupted), "r") as zf:
+        with pytest.raises(ContainerError, match="could not be read"):
+            safe_read_member(zf, "manifest.json")
+    bad = tmp_path / f"bad_deflate_{compression}.ento.zip"
+    bad.write_bytes(corrupted)
+    with pytest.raises(ContainerError):
+        verify_container(bad)
+
+
+@pytest.mark.parametrize("command", ["verify", "inspect", "unpack"])
+def test_cli_corrupt_compressed_member_no_traceback(
+    tmp_path: Path, command: str
+) -> None:
+    import subprocess
+    import sys
+
+    corrupted = _compressed_container_blob(
+        tmp_path, "manifest.json", zipfile.ZIP_DEFLATED
+    )
+    bad = tmp_path / f"bad_{command}.ento.zip"
+    bad.write_bytes(corrupted)
+
+    root = Path(__file__).resolve().parent.parent
+    if command == "verify":
+        args = ["verify", "-i", str(bad)]
+    elif command == "inspect":
+        args = ["inspect", "-i", str(bad)]
+    else:
+        key_path = tmp_path / "master.key"
+        key_path.write_bytes(generate_master_key())
+        args = ["unpack", "-k", str(key_path), "-i", str(bad), "-o", str(tmp_path / "out")]
+    result = subprocess.run(
+        [sys.executable, "-m", "src.cli", *args],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert "Traceback" not in result.stderr
+    if command == "verify":
+        assert '"ento.verify.failed"' in result.stderr
+    else:
+        assert "error:" in result.stderr

@@ -147,3 +147,42 @@ def test_artifact_manifest_status_reflects_issues(tmp_path: Path) -> None:
     )
     assert _json_status(valid, ok_field="valid") == "pass"
     assert _json_status(invalid, ok_field="valid") == "fail"
+
+
+def test_json_status_handles_non_object_and_non_utf8_roots(tmp_path: Path) -> None:
+    from src.manuscript_variables import _json_status
+
+    cases = {
+        "list.json": b"[1, 2]",
+        "number.json": b"5",
+        "string.json": b'"x"',
+        "null.json": b"null",
+        "non_utf8.json": b"\xff\xfe\x00",
+    }
+    for name, payload in cases.items():
+        path = tmp_path / name
+        path.write_bytes(payload)
+        assert _json_status(path) == "invalid JSON", name
+
+
+def test_generate_variables_tolerates_non_object_reports(
+    fast_benchmark_project: tuple[Path, object],
+) -> None:
+    root, cfg = fast_benchmark_project
+    run_benchmark_pipeline(root, config=cfg)
+    reports = root / "output" / "reports"
+    for name in (
+        "test_results.json",
+        "conformance_report.json",
+        "artifact_manifest.json",
+    ):
+        (reports / name).write_text("[]", encoding="utf-8")
+    release_manifest = root / "release" / "release_manifest.json"
+    release_manifest.parent.mkdir(parents=True, exist_ok=True)
+    release_manifest.write_text("null", encoding="utf-8")
+
+    variables = generate_variables(root, require_analysis_outputs=True, config=cfg)
+    assert variables["MEASURED_COVERAGE_PERCENT"] == "N/A"
+    assert variables["CONFORMANCE_REPORT_STATUS"] == "invalid JSON"
+    assert variables["ARTIFACT_MANIFEST_STATUS"] == "invalid JSON"
+    assert variables["RELEASE_MANIFEST_STATUS"] == "invalid JSON"

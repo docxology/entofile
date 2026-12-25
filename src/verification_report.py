@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import lzma
 import zipfile
+import zlib
 from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
@@ -123,6 +125,8 @@ def _negative_control(samples: list[Path]) -> dict[str, object]:
         KeyError,
         TypeError,
         AttributeError,
+        zlib.error,
+        lzma.LZMAError,
     ) as exc:
         return {
             "available": False,

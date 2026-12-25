@@ -534,3 +534,52 @@ def test_stale_phrase_scan_covers_review_ledger_and_spec_pointer() -> None:
         for name in ("REVIEW.md", "entofile.md")
     }
     assert _stale_default_phrase_hits(current) == {}
+
+
+def test_endpoint_state_falls_back_to_get_when_head_is_rejected() -> None:
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    from src.public_promotion import _endpoint_state
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_HEAD(self) -> None:
+            self.send_response(405)
+            self.end_headers()
+
+        def do_GET(self) -> None:
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+        def log_message(self, *_args: object) -> None:
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        url = f"http://127.0.0.1:{server.server_port}/record"
+        state = _endpoint_state(url, timeout_seconds=5)
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+    assert state["ok"] is True
+    assert state["method"] == "GET"
+    assert state["status"] == 200
+
+
+def test_endpoint_state_reports_unreachable_endpoint() -> None:
+    import socket
+
+    from src.public_promotion import _endpoint_state
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        unused_port = sock.getsockname()[1]
+    state = _endpoint_state(
+        f"http://127.0.0.1:{unused_port}/record", timeout_seconds=1
+    )
+    assert state["ok"] is False
