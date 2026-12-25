@@ -126,7 +126,9 @@ def _json_status(path: Path, *, ok_field: str = "ok") -> str:
         return "missing"
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return "invalid JSON"
+    if not isinstance(payload, dict):
         return "invalid JSON"
     if ok_field in payload:
         return "pass" if bool(payload[ok_field]) else "fail"
@@ -195,12 +197,20 @@ def generate_variables(
     authors = manuscript_config.get("authors") or []
     first_author = authors[0].get("name", "N/A") if authors else "N/A"
     test_report_path = project_root / "output" / "reports" / "test_results.json"
-    test_report = (
-        json.loads(test_report_path.read_text(encoding="utf-8"))
-        if test_report_path.is_file()
-        else {}
+    test_report: dict[str, Any] = {}
+    if test_report_path.is_file():
+        try:
+            loaded_test_report = json.loads(
+                test_report_path.read_text(encoding="utf-8")
+            )
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            loaded_test_report = {}
+        if isinstance(loaded_test_report, dict):
+            test_report = loaded_test_report
+    summary = test_report.get("summary")
+    measured_coverage = (
+        summary.get("project_coverage", "N/A") if isinstance(summary, dict) else "N/A"
     )
-    measured_coverage = test_report.get("summary", {}).get("project_coverage", "N/A")
     figure_width = str(cfg.viz.figure_width_percent)
 
     verify_report = load_container_verification_report(project_root) or {}
