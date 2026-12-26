@@ -36,3 +36,7 @@ for vulnerability reporting and [CITATION.cff](CITATION.cff) for citation metada
 
 Public home: [github.com/docxology/entofile](https://github.com/docxology/entofile).
 Development source: `projects/working/entofile` in the maintainer's template checkout.
+
+## Tests
+
+Run the suite with `uv run python scripts/run_tests.py` (the `no-mocks` gate is `./run.sh no-mocks`). CI in `.github/workflows/ci.yml` runs lint, type checks, analysis, figure checks, and tests.
