@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "The DOI identifies the archived v0.4 manuscript. When citing the current source, include the Git commit."
 title: "ENTO: an ENcrypted, Typed, Omnitrack container format for multimodal research data"
-version: "0.5"
+version: "0.5.0"
 doi: "10.5281/zenodo.20396329"
 date-released: 2026-05-31
 repository-code: "https://github.com/docxology/entofile"

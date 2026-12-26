@@ -77,3 +77,10 @@ maintainer's build and render path remains `projects/working/entofile`.
 
 - [Roadmap](TODO.md) — maintained backlog and local artifact state
 - [Historical hardening record](../ISA.md) and [0.4 release review](../REVIEW.md) — dated records
+
+## Repository standard
+
+- [Documentation index](documentation-index.md)
+- [Public-repository standard](repository-standard.md)
+- [Verification commands](verification.md)
+- [API index](api/index.md)
