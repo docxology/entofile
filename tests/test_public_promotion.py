@@ -152,7 +152,7 @@ def test_public_promotion_metadata_current_tree() -> None:
     assert report["ok"] is True
     assert report["failures"] == []
     assert report["release_ready"] is False
-    assert report["release_label"] == "0.5"
+    assert report["release_label"] == "0.5.0"
     assert report["checks"]["release_manifest_default_format"] is True
     assert report["checks"]["security_policy_current_default_format"] is True
     assert report["checks"]["transmission_hash_current_or_pending"] is True

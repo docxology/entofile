@@ -1,8 +1,11 @@
-# Compliance profile for docxology public repositories.
+# Repository compliance profile for docxology/entofile
 # Read by scripts/check_compliance.py; keep in sync with docs/repository-standard.md.
 standard: docxology-public-repository-standard
 standard_version: "0.1.0"
 inherits: docxology/template
+repository: docxology/entofile
+primary_language: python
+test_command: "uv run python scripts/run_tests.py"
 
 required_files:
   - README.md
@@ -33,25 +36,39 @@ recommended_files:
   - codemeta.json
   - compliance_profile.yaml
   - run.sh
-  - docs/releases/v0.1.0.md
+  - docs/releases/v0.5.0.md
 
 tests:
   minimum_test_files: 1
-  command: "pytest"
+  command: "uv run python scripts/run_tests.py"
 
 manuscript:
   root: docs/manuscript
   config: docs/manuscript/config.yaml
   bibliography: docs/manuscript/references.bib
   render_manifest: output/manuscript/render_manifest.json
+  # Standalone placeholder-free render view listed in config.yaml `files`.
+  standard_view:
+    - standard/repository_overview.md
+    - 99_references.md
+  # Full scientific manuscript token sources remain canonical and are hydrated
+  # by the repository/template render pipeline; they are intentionally not the
+  # files list because they contain unresolved {{TOKEN}} placeholders.
+  token_sources_note: >-
+    Tokenized sections 00_abstract.md through
+    08_limitations_and_threat_model.md plus preamble.md remain the canonical
+    template-hydrated manuscript sources; standard/repository_overview.md and
+    99_references.md are the concise placeholder-free standard view.
 
 versioning:
   scheme: semver-or-calver
+  # Flat src/ package: version lives in src/__init__.py rather than
+  # src/<package>/__init__.py.
   sources:
     - pyproject.toml
     - CITATION.cff
     - CHANGELOG.md
-    - src/<package>/__init__.py
+    - src/__init__.py
 
 api_docs:
   directory: docs/api

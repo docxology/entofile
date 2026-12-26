@@ -2,16 +2,18 @@
   "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
   "@type": "SoftwareSourceCode",
   "name": "entofile",
-  "description": "ENTO (ENcrypted, Typed, Omnitrack) format 0.5.0 reference implementation: a flat ZIP archive that bundles many independently typed research tracks \u2014 time series, genomics slices, spectrograms, provenance proofs \u2014 each sealed under per-track AES-256-GCM authenticated encryption, w",
+  "description": "ENTO (ENcrypted, Typed, Omnitrack) format 0.5.0 reference implementation: a flat ZIP archive that bundles independently typed research tracks, each sealed under per-track AES-256-GCM authenticated encryption with graded observability levels and optional hash-chained proof export.",
   "version": "0.5.0",
-  "license": "https://spdx.org/licenses/Apache-2.0",
+  "license": "https://spdx.org/licenses/MIT.html",
   "codeRepository": "https://github.com/docxology/entofile",
+  "programmingLanguage": "Python 3.15",
   "author": [
     {
       "@type": "Person",
       "givenName": "Daniel Ari",
-      "familyName": "Friedman"
+      "familyName": "Friedman",
+      "email": "daniel@activeinference.institute"
     }
   ],
-  "dateCreated": "2026-12-26"
+  "dateCreated": "2026-06-11"
 }

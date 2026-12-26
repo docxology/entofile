@@ -6,10 +6,34 @@ All notable changes to `entofile` are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-12-26
+### Added
+
+- docxology public-repository standard surfaces: the `docs/` documentation tree
+  (`documentation-index.md`, `repository-standard.md`, `verification.md`,
+  `guides/`, `releases/`), `codemeta.json`, and `compliance_profile.yaml`.
+- Generated API reference in `docs/api/index.md` built from `src/` by
+  `scripts/build_api_docs.py`.
+- Offline manuscript validation/rendering via `scripts/render_manuscript.py`
+  and version consistency checking via `scripts/check_versioning.py`.
+- CI checks for version consistency, API-doc freshness, and manuscript
+  validation/render manifest.
+
+### Changed
+
+- Aligned `CITATION.cff` and `docs/manuscript/config.yaml` version to `0.5.0`,
+  matching `pyproject.toml` and `src.__version__`.
+- Documented the placeholder-free repository-standard manuscript view
+  (`standard/repository_overview.md`, `99_references.md`) beside the full tokenized
+  manuscript sources, and updated `docs/manuscript/config.yaml` `files` to the
+  placeholder-free view.
+
+## [0.5.0] - 2026-05-31
 
 ### Added
 
-- Docxology public-repository standard surfaces: `docs/`, `docs/manuscript/`,
-  `docs/api/`, `docs/guides/`, verification notes, citation metadata, tests/CI
-  baseline, and version alignment.
+- ENTO 0.5.0 wire format reference implementation: flat ZIP container with
+  typed tracks sealed by per-track AES-256-GCM, manifest-binding AAD, PADMÉ
+  length padding, graded observability levels, and optional proof export.
+- `entofile` CLI (`genkey`, `pack`, `verify`, `unpack`, `inspect`),
+  conformance fixtures, benchmark analysis, dashboard/SBOM/verification
+  reports, and the 0.5.0 manuscript sources.
