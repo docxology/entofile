@@ -1,7 +1,10 @@
+manuscript_dir: "docs/manuscript"
+
 paper:
   title: "ENTO: an ENcrypted, Typed, Omnitrack container format for multimodal research data"
   subtitle: "Authenticated ZIP containers for observability-graded research data"
   version: "0.5.0"
+  date: "2026-05-31"
 
 authors:
   - name: "Daniel Ari Friedman"
@@ -14,7 +17,9 @@ authors:
 
 publication:
   doi: "10.5281/zenodo.20396329"
+  release_status: "published"
   github_repository: "docxology/entofile"
+  repository_url: "https://github.com/docxology/entofile"
   transmission_bookends:
     enabled: true
     max_prior_releases: 5

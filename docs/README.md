@@ -85,4 +85,4 @@ maintainer's build and render path remains `projects/working/entofile`.
 - [Verification commands](verification.md)
 - [Getting started](guides/getting-started.md) · [Testing](guides/testing.md) · [Manuscript rendering](guides/manuscript-rendering.md) · [Versioning and releases](guides/versioning-and-releases.md)
 - [Release notes v0.5.0](releases/v0.5.0.md)
-- [API index](api/index.md)
+- [API index](api/README.md) (generated module index: [api/index.md](api/index.md); [agent notes](api/AGENTS.md))
