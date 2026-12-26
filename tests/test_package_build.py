@@ -133,7 +133,7 @@ def test_wheel_installs_and_imports(tmp_path: Path) -> None:
 
 @pytest.mark.slow
 def test_pyproject_version_matches_release_label() -> None:
-    """The package patch version should normalize the paper release label."""
+    """pyproject.toml and CITATION.cff must declare the same release label."""
     pyproject = _PROJECT_ROOT / "pyproject.toml"
     pp = read_toml_mapping(pyproject)
     pp_version = pp["project"]["version"]
@@ -147,7 +147,7 @@ def test_pyproject_version_matches_release_label() -> None:
             break
 
     assert cff_version is not None, "CITATION.cff version not found"
-    assert cff_version == ".".join(pp_version.split(".")[:2]), (
-        "pyproject.toml package version must preserve the CITATION.cff major/minor "
-        f"release label: '{pp_version}' vs '{cff_version}'"
+    assert cff_version == pp_version, (
+        "pyproject.toml version must match the citation release label: "
+        f"'{pp_version}' vs '{cff_version}'"
     )

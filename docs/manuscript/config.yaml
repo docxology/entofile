@@ -73,5 +73,5 @@ experiment:
     figsize: [8, 5]
     figure_width_percent: 90
 files:
-  - repository_overview.md
+  - standard/repository_overview.md
   - 99_references.md

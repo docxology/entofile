@@ -80,7 +80,9 @@ maintainer's build and render path remains `projects/working/entofile`.
 
 ## Repository standard
 
-- [Documentation index](documentation-index.md)
+- [Documentation index](documentation-index.md) — complete index of repository documents
 - [Public-repository standard](repository-standard.md)
 - [Verification commands](verification.md)
+- [Getting started](guides/getting-started.md) · [Testing](guides/testing.md) · [Manuscript rendering](guides/manuscript-rendering.md) · [Versioning and releases](guides/versioning-and-releases.md)
+- [Release notes v0.5.0](releases/v0.5.0.md)
 - [API index](api/index.md)

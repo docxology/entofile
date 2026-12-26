@@ -29,7 +29,10 @@ uv run python scripts/run_tests.py
 | `00_preflight.py` | `src.experiment_config`, env checks | Render-prerequisite check |
 | `z_generate_manuscript_variables.py` | `src.manuscript_variables.generate_variables` | Hydrate `{{TOKEN}}` variables |
 | `check_figure_layout.py` | `src.figure_qa` | Renderer-aware figure text-layout QA |
-| `generate_api_docs.py` | `src.documentation` | API documentation |
+| `generate_api_docs.py` | `src.documentation` | Output dashboard API reference |
+| `build_api_docs.py` | AST over `src/` | Generate/check the committed `docs/api/index.md` API index |
+| `render_manuscript.py` | standalone YAML manifest renderer | Validate, render, and manifest-check `docs/manuscript/` offline |
+| `check_versioning.py` | repository metadata files | Check `0.5.0` agreement across pyproject, package, citation, changelog |
 
 ## CLI
 
