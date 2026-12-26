@@ -27,16 +27,6 @@ All notable changes to `entofile` are documented here. The format follows
   manuscript sources, and updated `docs/manuscript/config.yaml` `files` to the
   placeholder-free view.
 
-## [0.4.0] - archived
-
-### Changed
-
-- Superseded archived wire-format revision; its historical manuscript is retained
-  under the repository archive and is not the supported interchange format.
-- 0.5.0 is the only supported ENTO wire format in this release line; migration
-  requires packing/unpacking through the 0.5.0 implementation and regenerated
-  conformance fixtures.
-
 ## [0.5.0] - 2026-05-31
 
 ### Added
@@ -47,3 +37,13 @@ All notable changes to `entofile` are documented here. The format follows
 - `entofile` CLI (`genkey`, `pack`, `verify`, `unpack`, `inspect`),
   conformance fixtures, benchmark analysis, dashboard/SBOM/verification
   reports, and the 0.5.0 manuscript sources.
+
+## [0.4.0] - archived
+
+### Changed
+
+- Superseded archived wire-format revision; its historical manuscript is retained
+  under the repository archive and is not the supported interchange format.
+- 0.5.0 is the only supported ENTO wire format in this release line; migration
+  requires packing/unpacking through the 0.5.0 implementation and regenerated
+  conformance fixtures.
