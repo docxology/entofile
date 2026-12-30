@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from src import crypto
+from src import __version__, crypto
 from src.publication import check_publication_readiness
 
 
@@ -87,7 +87,7 @@ def test_publication_readiness_after_pipeline() -> None:
     root = Path(__file__).resolve().parent.parent
     result = check_publication_readiness(root)
     assert "ok" in result
-    assert result["release"] == "0.5.0"
+    assert result["release"] == __version__
     assert result["format_version"] == crypto.FORMAT_VERSION
     if not result["ok"]:
         assert result["blockers"], "expected blocker messages when not ok"
@@ -243,7 +243,7 @@ def test_audit_publication_readiness_display_json() -> None:
         text=True,
     )
     payload = json.loads(result.stdout)
-    assert payload["release"] == "0.5.0"
+    assert payload["release"] == __version__
     assert "checks" in payload
     assert "blockers" in payload
     assert isinstance(payload["ok"], bool)

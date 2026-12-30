@@ -162,7 +162,7 @@ def generate_variables(
     require_analysis_outputs: bool = False,
     config: ExperimentConfig | None = None,
 ) -> dict[str, str]:
-    """Generate all {{TOKEN}} variables required for manuscript hydration."""
+    """Compute the replacements for named variables in the manuscript sources."""
     cfg = config or load_experiment_config(project_root)
     manuscript_config = _load_config(project_root)
     rows = _load_benchmark_rows(project_root)

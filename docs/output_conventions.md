@@ -46,8 +46,10 @@ Use `uv run python scripts/check_public_promotion_metadata.py --check
 --require-public-endpoints --live-public-endpoints` only for the final public
 promotion check; local release-candidate regeneration is allowed to pass the
 deterministic metadata gate while public endpoints are still pending.
+The public check requires a published edition with a matching DOI and
+Zenodo record. The archived v0.4 endpoints cannot qualify a new draft.
 
-The optional expanded benchmark profile is separate from the 0.5 release matrix:
+The optional expanded benchmark profile is separate from the manuscript benchmark matrix:
 
 ```bash
 uv run python scripts/run_benchmark_profile.py \

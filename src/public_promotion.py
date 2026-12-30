@@ -168,7 +168,11 @@ def check_public_promotion_metadata(
         "cff_repository_code": cff.get("repository-code") == PLANNED_PUBLIC_HOME,
         "cff_release_label": str(cff.get("version")) == str(paper.get("version")),
         "cff_title": str(cff.get("title")) == str(paper.get("title")),
-        "cff_doi": str(cff.get("doi")) == str(publication.get("doi")),
+        "cff_doi": (
+            "doi" not in cff and publication.get("doi") == ""
+            if publication.get("release_status") == "unreleased"
+            else bool(publication.get("doi")) and cff.get("doi") == publication["doi"]
+        ),
         "pyproject_author": project_author0.get("name") == author0.get("name")
         and project_author0.get("email") == author0.get("email"),
         "pyproject_license_file": project.get("license") == "MIT",
@@ -210,6 +214,10 @@ def check_public_promotion_metadata(
         "project_source_clean": not project_dirty,
         "release_manifest_project_source_clean": release.get("source_dirty_project")
         is False,
+        "published_edition": publication.get("release_status") == "published",
+        "edition_endpoints": _edition_endpoints_match(
+            endpoint_state, publication.get("doi"), paper.get("version")
+        ),
         "public_endpoint_state": _public_endpoint_state_ok(endpoint_state),
     }
     release_blockers = [name for name, ok in release_readiness_checks.items() if not ok]
@@ -407,6 +415,34 @@ def _unchecked_public_endpoint_state() -> dict[str, Any]:
             "release_ready remains false until a live promotion check records public endpoints."
         ),
     }
+
+
+def _edition_endpoints_match(
+    state: dict[str, Any], doi: object, version: object
+) -> bool:
+    """Bind successful requests to this edition, including archived records."""
+    if not isinstance(doi, str):
+        return False
+    match = re.fullmatch(r"10[.]5281/zenodo[.]([1-9][0-9]*)", doi)
+    if not match:
+        return False
+    record = match[1]
+    # The concept record names the series. Both existing deposits are v0.4.
+    if record == "20396328" or (
+        record in {"20396329", "20647443"} and str(version) != "0.4"
+    ):
+        return False
+    for name, url in (
+        ("github", PLANNED_PUBLIC_HOME),
+        ("doi", f"https://doi.org/{doi}"),
+        ("zenodo", f"https://zenodo.org/records/{record}"),
+    ):
+        result = state.get(name)
+        if not isinstance(result, dict) or result.get("ok") is not True:
+            return False
+        if result.get("url") != url:
+            return False
+    return True
 
 
 def _public_endpoint_state_ok(state: dict[str, Any]) -> bool:

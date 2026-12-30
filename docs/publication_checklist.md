@@ -1,6 +1,6 @@
-# Publication readiness — entofile 0.5 paper release candidate
+# Publication readiness — entofile 2026.12.30 draft
 
-Manuscript **0.5** documents ENTO format **0.5.0** only (AES-256-GCM,
+Manuscript **2026.12.30** documents ENTO format **0.5.0** only (AES-256-GCM,
 manifest-context AAD, mandatory PADMÉ). Every other wire version is rejected.
 Public source is `https://github.com/docxology/entofile`.
 The physical SDK consumer is `projects/working/entofile`.
@@ -42,8 +42,15 @@ Diagnostic side-file mode cannot be combined with `--check`.
 
 ## External release boundary
 
+This draft has no DOI. Keep its publication status set to `unreleased`.
+The archived v0.4 endpoints may resolve while this draft is still in progress.
+For a future deposit, update the citation, manuscript metadata, manifest and
+the DOI and Zenodo URLs in `src/public_promotion.py` together. Mark the
+edition `published` only after publication. Check the new endpoints before
+promoting the edition.
+
 Local audit success and the metadata tool's `release_ready` flag are **not** proof
-of a signed, uploaded 0.5 release. Independently verify:
+of a signed, uploaded release. Independently verify:
 
 - Actual versioned GitHub release and Zenodo record contain the final reader artifacts.
 - Published transmission pairing records the real release URL and PDF SHA-256/SHA-512.
@@ -59,7 +66,7 @@ the signing procedure. Opt-in LLM stages remain disabled in project configuratio
 
 | Label | Value | Meaning |
 | --- | --- | --- |
-| Manuscript `paper.version` | 0.5 | Current paper release candidate |
+| Manuscript `paper.version` | 2026.12.30 | Unreleased manuscript |
 | ENTO wire format | 0.5.0 | Sole accepted authenticated-manifest format |
 | Python runtime | 3.15 | Sole supported interpreter |
-| Python package | 0.5.0 | Current package release line |
+| Python package | 2026.12.30 | Unreleased software |

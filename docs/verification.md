@@ -27,7 +27,7 @@ uv run python scripts/run_tests.py
 | --- | --- | --- |
 | Tests | `uv run python scripts/run_tests.py`, `./run.sh no-mocks` | Pytest suite passes at the 90% coverage floor with no mock-based tests; writes contextual `output/reports/test_results.json` |
 | Lint/types | `ruff check src/ scripts/ tests/`, `mypy src/` | Source, scripts, and tests satisfy lint/type gates |
-| Versioning | `uv run python scripts/check_versioning.py` | `0.5.0` agrees across `pyproject.toml`, `src/__init__.py`, `CITATION.cff`, and newest `CHANGELOG.md` heading |
+| Versioning | `uv run python scripts/check_versioning.py` | The software CalVer matches across `pyproject.toml`, `src/__init__.py`, `CITATION.cff`, and the newest `CHANGELOG.md` heading. The wire format stays at `0.5.0`. |
 | API docs | `uv run python scripts/build_api_docs.py --check` | `docs/api/index.md` matches AST-generated output for every module under `src/` |
 | Manuscript validation | `uv run python scripts/render_manuscript.py --root . --validate-only` | `config.yaml` fields, authors, bibliography, listed sections, and placeholder-free view are valid |
 | Manuscript render | `uv run python scripts/render_manuscript.py --root . --formats md,html` then `--check` | `output/manuscript/render_manifest.json` records matching SHA-256 digests of sources, bibliography, config, and rendered outputs |

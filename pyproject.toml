@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "entofile"
-version = "0.5.0"
+version = "2026.12.30"
 description = "ENTO format 0.5.0 authenticated omnitrack research containers"
 readme = "README.md"
 license = "MIT"

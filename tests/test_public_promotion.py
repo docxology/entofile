@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from src import crypto
+from src import __version__, crypto
 from src.public_promotion import check_public_promotion_metadata
 
 # SHA-256 over the regex matches in the two self-referential scanner files
@@ -81,11 +81,12 @@ def _write_complete_public_promotion_fixture(root: Path) -> None:
         """
 paper:
   title: "ENTO title"
-  version: "0.5"
+  version: "0.4"
 authors:
   - name: "Daniel Ari Friedman"
     email: "daniel@activeinference.institute"
 publication:
+  release_status: "published"
   doi: "10.5281/zenodo.20396329"
 """.lstrip(),
         encoding="utf-8",
@@ -100,7 +101,7 @@ license = "MIT"
         encoding="utf-8",
     )
     (root / "CITATION.cff").write_text(
-        'title: "ENTO title"\nversion: "0.5"\ndoi: "10.5281/zenodo.20396329"\nrepository-code: "https://github.com/docxology/entofile"\n',
+        'title: "ENTO title"\nversion: "0.4"\ndoi: "10.5281/zenodo.20396329"\nrepository-code: "https://github.com/docxology/entofile"\n',
         encoding="utf-8",
     )
     (root / "README.md").write_text(
@@ -112,7 +113,7 @@ license = "MIT"
             {
                 "ok": True,
                 "planned_public_home": "https://github.com/docxology/entofile",
-                "release_label": "0.5",
+                "release_label": "0.4",
                 "doi": "10.5281/zenodo.20396329",
                 "wire_format_default": crypto.FORMAT_VERSION,
                 "supported_wire_formats": list(crypto.SUPPORTED_FORMAT_VERSIONS),
@@ -152,7 +153,9 @@ def test_public_promotion_metadata_current_tree() -> None:
     assert report["ok"] is True
     assert report["failures"] == []
     assert report["release_ready"] is False
-    assert report["release_label"] == "0.5.0"
+    assert report["release_label"] == __version__
+    assert report["release_label"] != crypto.FORMAT_VERSION
+    assert report["doi"] == ""
     assert report["checks"]["release_manifest_default_format"] is True
     assert report["checks"]["security_policy_current_default_format"] is True
     assert report["checks"]["transmission_hash_current_or_pending"] is True
@@ -232,6 +235,51 @@ def test_public_promotion_metadata_release_ready_when_endpoints_are_live(
     assert report["release_ready"] is True
     assert report["release_blockers"] == []
     assert report["public_endpoint_state"]["checked"] is True
+
+
+def test_draft_cannot_promote_against_live_archive(tmp_path: Path) -> None:
+    _write_complete_public_promotion_fixture(tmp_path)
+    config = tmp_path / "docs/manuscript/config.yaml"
+    cff = tmp_path / "CITATION.cff"
+    manifest = tmp_path / "release/release_manifest.json"
+    doi = 'doi: "10.5281/zenodo.20396329"'
+    config.write_text(
+        config.read_text().replace("published", "unreleased")
+        .replace(doi, 'doi: ""').replace('"0.4"', f'"{__version__}"')
+    )
+    cff.write_text(cff.read_text().replace(doi, "").replace('"0.4"', f'"{__version__}"'))
+    release = json.loads(manifest.read_text())
+    release.update(doi="", release_label=__version__)
+    manifest.write_text(json.dumps(release))
+    report = check_public_promotion_metadata(
+        tmp_path, public_endpoint_state=_successful_endpoint_state()
+    )
+    assert report["ok"] is True
+    assert report["release_ready"] is False
+    assert set(report["release_blockers"]) == {"published_edition", "edition_endpoints"}
+
+
+def test_green_endpoint_for_other_record_is_rejected(tmp_path: Path) -> None:
+    _write_complete_public_promotion_fixture(tmp_path)
+    state = _successful_endpoint_state()
+    state["zenodo"] = {"url": "https://zenodo.org/records/20647443", "ok": True}
+    report = check_public_promotion_metadata(tmp_path, public_endpoint_state=state)
+    assert report["ok"] is True
+    assert report["release_ready"] is False
+    assert report["release_blockers"] == ["edition_endpoints"]
+
+
+def test_archived_doi_cannot_identify_new_edition(tmp_path: Path) -> None:
+    _write_complete_public_promotion_fixture(tmp_path)
+    for name in ("docs/manuscript/config.yaml", "CITATION.cff", "release/release_manifest.json"):
+        path = tmp_path / name
+        path.write_text(path.read_text().replace('"0.4"', f'"{__version__}"'))
+    report = check_public_promotion_metadata(
+        tmp_path, public_endpoint_state=_successful_endpoint_state()
+    )
+    assert report["ok"] is True
+    assert report["release_ready"] is False
+    assert report["release_blockers"] == ["edition_endpoints"]
 
 
 def test_public_promotion_metadata_reports_stale_security_default(

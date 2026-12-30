@@ -1,4 +1,4 @@
-"""Documentation consistency gates for the 0.5 manuscript release.
+"""Documentation consistency gates for the working manuscript.
 
 These tests pin RedTeam documentation failures that can otherwise render cleanly:
 stale figure counts, stale manifest enum prose, future-public wording drift, and
@@ -332,7 +332,13 @@ def test_public_metadata_matches_manuscript_config() -> None:
     cff = _read("CITATION.cff")
     pyproject = _read("pyproject.toml")
     assert f'version: "{config["paper"]["version"]}"' in cff
-    assert f'doi: "{config["publication"]["doi"]}"' in cff
+    publication = config["publication"]
+    if publication.get("release_status") == "unreleased":
+        assert publication["doi"] == ""
+        assert "doi" not in yaml.safe_load(cff)
+    else:
+        assert publication["doi"]
+        assert yaml.safe_load(cff)["doi"] == publication["doi"]
     assert config["authors"][0]["name"] in pyproject
     assert config["authors"][0]["email"] in pyproject
     assert 'license = "MIT"' in pyproject
