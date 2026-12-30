@@ -32,4 +32,4 @@ release-bundle checks. The archived v0.4 manuscript has Zenodo version DOI
 10.5281/zenodo.20396329 (concept DOI 10.5281/zenodo.20396328); the current
 source documents ENTO 0.5.0. The full hydrated manuscript stays under
 `docs/manuscript/`; this overview and references are the
-placeholder-free repository-standard view. Version is 0.5.0.
+placeholder-free repository-standard view. The development version is 2026.12.30. The wire format remains 0.5.0.

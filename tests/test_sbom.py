@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from src import __version__
 from src.sbom import build_cyclonedx_skeleton, parse_requirement_names, release_label
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -15,7 +16,7 @@ def test_release_label_reads_manuscript_config() -> None:
     """The SBOM application version is paper.version from docs/manuscript/config.yaml —
     the same label CITATION.cff pins — never a hardcoded literal."""
     label = release_label(PROJECT_ROOT)
-    assert label == "0.5.0"
+    assert label == __version__
 
 
 def test_release_label_fails_closed_without_config(tmp_path: Path) -> None:

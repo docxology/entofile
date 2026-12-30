@@ -616,7 +616,7 @@ def caption_token(label: str) -> str:
 
 
 def figure_caption_variables() -> dict[str, str]:
-    """Export registry captions as ``{{FIG_CAPTION_*}}`` manuscript tokens."""
+    """Export figure captions keyed by manuscript variables with the FIG_CAPTION_ prefix."""
     return {caption_token(spec.label): spec.caption for spec in FIGURE_SPECS}
 
 

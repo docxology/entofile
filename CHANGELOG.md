@@ -2,9 +2,17 @@
 
 All notable changes to `entofile` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+calendar versions for new software and manuscript revisions.
 
 ## [Unreleased]
+
+## [2026.12.30] (planned)
+
+### Development version
+
+- Use calendar versions for the package and the working manuscript. The supported wire format remains 0.5.0.
+- Keep the v0.4 publication citation with its archived DOI and leave the working paper unassigned.
+- Check software and wire versions separately in CI. Clarify the generated API guide.
 
 ### Added
 

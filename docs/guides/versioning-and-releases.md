@@ -1,15 +1,19 @@
 # Versioning and releases
 
-`entofile` uses Semantic Versioning for package metadata and the ENTO wire
-format version. The current version is `0.5.0`, aligned across:
+The software and working manuscript use calendar versions in `YYYY.MM.DD`
+format. The planned version is `2026.12.30`. It has no release tag or DOI.
 
-- `pyproject.toml` `[project].version`
-- `src/__init__.py` `__version__`
-- `CITATION.cff` `version`
-- `CHANGELOG.md` newest released heading (`[0.5.0]`)
-- `docs/manuscript/config.yaml` `paper.version`
+The wire format uses an independent version. Readers and writers still
+support only ENTO `0.5.0`. Changing the package date has no effect on the
+wire header. Use `entofile --version` to see both values.
 
-Verify consistency with:
+The development date appears in the package metadata, `src.__version__`,
+`CITATION.cff`, CodeMeta, the manuscript configuration and the planned
+changelog heading. Keep the [v0.4 citation](../releases/v0.4/CITATION.cff)
+bound to the archived publication. The [README](../../README.md) distinguishes
+the two deposits of the v0.4 paper.
+
+Run the version check before rendering.
 
 ```bash
 uv run python scripts/check_versioning.py

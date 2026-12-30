@@ -17,6 +17,10 @@ Author: Daniel Ari Friedman (Active Inference Institute).
 - The [GitHub v0.4 release PDF](https://github.com/docxology/entofile/releases/tag/v0.4) matches the PDF in the [later Zenodo v0.4 deposit](https://doi.org/10.5281/zenodo.20647443). Cite the version DOI for the PDF you used.
 - Browse the [current manuscript source](docs/manuscript/README.md) for the ENTO **0.5.0** format. When referring to current GitHub source, link to the specific commit.
 
+Development version **2026.12.30** uses the same ENTO **0.5.0** wire format.
+Run `entofile --version` to display both. See the [versioning guide](docs/guides/versioning-and-releases.md)
+and [archived v0.4 citation](docs/releases/v0.4/CITATION.cff).
+
 ## Quick start
 
 From a checkout, use Python 3.15 and [uv](https://docs.astral.sh/uv/) to run the bundled deterministic example.

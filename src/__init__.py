@@ -43,7 +43,7 @@ from .models import Manifest, ObservabilityLevel, PlainTrack, ProofExport, Track
 from .proof import export_proof, verify_proof_chain, verify_proof_export
 from .security import safe_output_path, validate_track_id, validate_zip_archive
 
-__version__ = "0.5.0"
+__version__ = "2026.12.30"
 
 __all__ = [
     "FORMAT_VERSION",
