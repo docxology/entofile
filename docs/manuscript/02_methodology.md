@@ -18,13 +18,13 @@ An ENTO file is an ordinary ZIP archive with a small, fixed set of members, so a
 
 ```
 container.ento.zip
-├── manifest.json          # typed index: format_version, observability_level, per-track metadata
-├── tracks/
-│   ├── eeg.ento           # one authenticated-encrypted member per track
-│   ├── vcf.ento
-│   └── spectrogram.ento
-└── proof/
-    └── chain.json         # optional hash chain (omitted at the sealed level)
++-- manifest.json          # typed index: format_version, observability_level, per-track metadata
++-- tracks/
+|   +-- eeg.ento           # one authenticated-encrypted member per track
+|   +-- vcf.ento
+|   +-- spectrogram.ento
++-- proof/
+    +-- chain.json         # optional hash chain (omitted at the sealed level)
 ```
 
 `manifest.json` is the typed index a recipient reads first; each `tracks/{track_id}.ento` member is a self-describing authenticated-ciphertext blob; `proof/chain.json` is an optional integrity chain. The directory layout is deliberately flat — there is no central directory format beyond ZIP's own, so partial inspection degrades gracefully to "list the names."
@@ -35,8 +35,8 @@ Every `.ento` member is the concatenation `nonce || tag || ciphertext`:
 
 ```
 byte 0                {{NONCE_BYTES}}                 {{TRACK_HEADER_BYTES}}                         end
-  │  AES-GCM nonce     │  AES-GCM auth tag  │   authenticated ciphertext     │
-  └────────────────────┴────────────────────┴────────────────────────────────┘
+  |  AES-GCM nonce     |  AES-GCM auth tag  |   authenticated ciphertext     |
+  +--------------------+--------------------+--------------------------------+
        {{NONCE_BYTES}} bytes           {{TAG_BYTES}} bytes              variable length
 ```
 

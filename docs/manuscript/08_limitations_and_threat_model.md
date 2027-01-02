@@ -18,7 +18,7 @@ ENTO is a reference container for reproducible research bundles—not a full dat
 | --- | --- | --- |
 | Tamper ciphertext or tags | AES-256-GCM authenticates on key-based unpack/verify (the integrity anchor) [@nistfips197; @dworkin2007gcm; @mcgrew2004gcm] | Keyless digest check detects accidental corruption only |
 | Swap manifest after export | Key-based decrypt mismatch; {{FORMAT_VERSION}} manifest binding; `verify_proof_export` consistency check [@rfc8785; @merkle1988digital; @haber1991timestamp] | Unkeyed proof and public binding are forgeable; sign externally for origin |
-| Misreport verification assurance | `verify` reports `key-authenticated`/`digest-only`/`unverified` and fails closed by default | `--allow-unverified` opt-out is the operator's risk |
+| Misreport verification assurance | `verify` reports `key-authenticated` / `digest-only` / `unverified` and fails closed by default | `--allow-unverified` opt-out is the operator's risk |
 | Escape output path via track id | IDs `[a-z0-9._-]+`; `safe_output_path` | Path traversal remains the class being excluded [@cwe22] |
 | ZIP bomb / extra members | Actual-byte read bound + aggregate budget; member-set equality; duplicate-name rejection | Data-amplification limits are tunable per deployment [@cwe409] |
 | Infer plaintext length from track size | Sealed export zeroes manifest `byte_length`; **{{FORMAT_VERSION}} PADMÉ-pads** the ciphertext member | Bucket size remains visible; the cleartext manifest `byte_length` reveals exact length at every non-sealed level |

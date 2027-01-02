@@ -53,9 +53,12 @@ Latest gate sample: {{RESULT_CONTAINER_VERIFY_SAMPLE}}. Aggregate status: {{RESU
 
 ENTO {{FORMAT_VERSION}} is the only accepted wire format. It uses AES-256-GCM ({{CRYPTO_BACKEND_DEFAULT}}) via the audited `cryptography` library with HKDF-derived per-track keys. Every other version is rejected; `pack` has no format selector. The format authenticates {{FORMAT_BINDING_DESCRIPTION}}.
 
-| `format_version` | Nonce | Associated data | Length-hiding |
-| --- | --- | --- | --- |
-| {{FORMAT_VERSION}} | {{NONCE_BYTES}}-byte | {{FORMAT_AAD_TEMPLATE}} | Mandatory PADMÉ padding [@nikitin2019purb] |
+| Field | Value |
+| :----------------------- | :--------------------------------------------------------------- |
+| `format_version` | {{FORMAT_VERSION}} |
+| Nonce | {{NONCE_BYTES}}-byte |
+| Associated data | {{FORMAT_AAD_TEMPLATE}} |
+| Length-hiding | Mandatory PADMÉ padding [@nikitin2019purb] |
 
 ![{{FIG_CAPTION_LENGTH_LEAKAGE_PROFILE}}](../../output/figures/length_leakage_profile.png){#fig:length_leakage_profile width={{FIGURE_WIDTH}}%}
 
